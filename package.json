@@ -1,0 +1,21 @@
+{
+  "name": "onebee",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zigbee gate alarm: Zigbee2MQTT, an MQTT broker and automations in one container",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "test": "node --test 'src/__tests__/*.test.js'",
+    "test:unit": "node --test 'src/__tests__/*.unit.test.js'",
+    "test:integration": "node --test 'src/__tests__/*.integration.test.js'"
+  },
+  "dependencies": {
+    "aedes": "2.2.0"
+  },
+  "devDependencies": {
+    "mqtt": "5.18.1"
+  }
+}
