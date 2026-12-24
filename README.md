@@ -8,12 +8,35 @@ MQTT broker, and the rules in `automations.js`.
 ## Install (Fedora)
 
 1. Stop any old Zigbee2MQTT container. Only one program can use the stick at a time.
-2. Plug in the Zigbee stick and run `bash install.sh`. Reboot if it asks you to.
+2. Plug in the Zigbee stick and run `bash install.sh`. It finds the stick, suggests the right
+   type (press Enter to accept) and checks that onebee starts. If it asks you to reboot, do that,
+   then run `bash check.sh`.
 3. Open <http://localhost:8080> on that machine and turn on **Permit join**.
 4. Pair the gate switch and rename it to `gate`.
 5. Pair the siren and rename it to `siren`. Choose its melody and volume on its **Exposes** tab.
 
-Run `bash install.sh` again after pulling new code.
+Run `bash install.sh` again after pulling new code or changing sticks. It never changes an existing
+`data/configuration.yaml`, but warns you if the settings do not suit the stick.
+
+## If it does not work
+
+```bash
+bash check.sh
+```
+
+This changes nothing. It checks the stick, settings, permissions and log, then tells you what to fix.
+
+| Problem | Fix |
+| --- | --- |
+| No stick found | Try another USB port. `lsusb` should list the stick. |
+| Permission denied | Run `sudo usermod -aG dialout $USER`, then reboot. Needed again after reinstalling Fedora. |
+| Another program is using the stick | Stop the old Zigbee2MQTT or Home Assistant. Check `podman ps` and `sudo podman ps`. |
+| Wrong stick type | Fix `adapter` in `data/configuration.yaml`, then run `systemctl --user restart onebee`. |
+| Firmware is too old | Silicon Labs (`ember`) sticks need 7.4 or newer. Use [coordinator firmware for your exact model](https://www.zigbee2mqtt.io/guide/adapters/emberznet.html). |
+| Poor range or dropouts | Use a USB extension cable to keep the stick away from USB 3.0 ports and drives. |
+
+The two similar SONOFF sticks need different types and firmware. **ZBDongle-E** ("Dongle Plus V2")
+is `ember`. **ZBDongle-P** ("Dongle Plus") is `zstack`.
 
 ## See who came through the gate
 
@@ -38,7 +61,8 @@ check the log for how long those openings last and set the delay a little higher
 ## Useful commands
 
 ```bash
-systemctl --user status onebee     # is it running?
+bash check.sh                      # is it working? if not, why?
+systemctl --user status onebee     # service status
 journalctl --user -u onebee -f     # live output
 npm install && npm test            # run the tests
 ```
