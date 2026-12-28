@@ -10,7 +10,7 @@ import automations from "../../automations.js";
 import { createEventLog } from "../event-log.js";
 import { startHub } from "../hub.js";
 
-test("opening the gate over MQTT sounds the siren, stops it and logs the visit", { timeout: 15000 }, async (t) => {
+test("opening the gate over MQTT sounds the siren, stops it and logs the visit", { timeout: 20000 }, async (t) => {
   const dir = mkdtempSync(join(tmpdir(), "onebee-"));
   const hub = await startHub({ port: 0 });
   const eventLog = createEventLog(join(dir, "gate-events.jsonl"));
@@ -32,7 +32,9 @@ test("opening the gate over MQTT sounds the siren, stops it and logs the visit",
   const started = nextCommand();
   await report(JSON.stringify({ contact: false, battery: 90 }));
 
-  assert.deepEqual(await started, { duration: 3, alarm: true });
+  // The siren must have its settings before the alarm, or it plays nothing
+  assert.deepEqual(await started, { melody: 2, volume: "high", duration: 7 });
+  assert.deepEqual(await nextCommand(), { alarm: true });
   assert.deepEqual(await nextCommand(), { alarm: false });
 
   await report(JSON.stringify({ contact: true }));

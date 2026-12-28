@@ -13,7 +13,8 @@ MQTT broker, and the rules in `automations.js`.
    then run `bash check.sh`.
 3. Open <http://localhost:8080> on that machine and turn on **Permit join**.
 4. Pair the gate switch and rename it to `gate`.
-5. Pair the siren and rename it to `siren`. Choose its melody and volume on its **Exposes** tab.
+5. Pair the siren and rename it to `siren`. Its melody, volume and duration are set at the top of
+   `automations.js`.
 
 Run `bash install.sh` again after pulling new code or changing sticks. It never changes an existing
 `data/configuration.yaml`, but warns you if the settings do not suit the stick.
