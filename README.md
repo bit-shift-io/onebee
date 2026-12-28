@@ -32,11 +32,20 @@ This changes nothing. It checks the stick, settings, permissions and log, then t
 | Permission denied | Run `sudo usermod -aG dialout $USER`, then reboot. Needed again after reinstalling Fedora. |
 | Another program is using the stick | Stop the old Zigbee2MQTT or Home Assistant. Check `podman ps` and `sudo podman ps`. |
 | Wrong stick type | Fix `adapter` in `data/configuration.yaml`, then run `systemctl --user restart onebee`. |
-| Firmware is too old | Silicon Labs (`ember`) sticks need 7.4 or newer. Use [coordinator firmware for your exact model](https://www.zigbee2mqtt.io/guide/adapters/emberznet.html). |
+| Firmware is too old | Silicon Labs (`ember`) sticks need 7.4 or newer. For a ZBDongle-E, run `bash flash.sh`. For others, use [coordinator firmware for your exact model](https://www.zigbee2mqtt.io/guide/adapters/emberznet.html). |
 | Poor range or dropouts | Use a USB extension cable to keep the stick away from USB 3.0 ports and drives. |
 
 The two similar SONOFF sticks need different types and firmware. **ZBDongle-E** ("Dongle Plus V2")
 is `ember`. **ZBDongle-P** ("Dongle Plus") is `zstack`.
+
+## Update the stick's firmware (ZBDongle-E)
+
+```bash
+bash flash.sh
+```
+
+This puts Zigbee coordinator firmware on the stick, pausing onebee while it works. If the stick
+already has that version, it changes nothing. Do not unplug the stick while it is flashing.
 
 ## See who came through the gate
 

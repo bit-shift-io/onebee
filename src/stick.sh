@@ -1,4 +1,4 @@
-# Zigbee stick knowledge shared by install.sh and check.sh.
+# Zigbee stick knowledge shared by install.sh, check.sh and flash.sh.
 
 # Sets STICK_MODEL, STICK_ADAPTER and STICK_OPTIONS (extra serial settings) from a USB name.
 # STICK_MODEL is empty if the stick is not recognised. Names come from zigbee-herdsman's
@@ -23,6 +23,35 @@ identify_stick() {
       STICK_MODEL="Texas Instruments stick"; STICK_ADAPTER=zstack ;;
     *) STICK_MODEL=""; STICK_ADAPTER=zstack ;;
   esac
+}
+
+# Finds the plugged-in stick in a folder such as /dev/serial/by-id, asking if there are several.
+# Sets STICK and, through identify_stick, STICK_MODEL. Exits if there is none.
+choose_stick() {
+  local dir="$1" path label sticks labels=()
+  echo "finding zigbee stick..."
+  shopt -s nullglob
+  sticks=("$dir"/*)
+  shopt -u nullglob
+  STICK=""
+  if [ ${#sticks[@]} -eq 0 ]; then
+    echo "No USB serial device found in $dir. Plug in the Zigbee stick and run this again."
+    echo "If it is plugged in, try another USB port, then look for it with: lsusb"
+    exit 1
+  elif [ ${#sticks[@]} -eq 1 ]; then
+    STICK="${sticks[0]}"
+  else
+    echo "Several USB serial devices found. Which one is the Zigbee stick?"
+    for path in "${sticks[@]}"; do
+      identify_stick "$path"
+      labels+=("${STICK_MODEL:-not recognised} - $(basename "$path")")
+    done
+    select label in "${labels[@]}"; do
+      [ -n "$label" ] && STICK="${sticks[REPLY - 1]}" && break
+    done
+  fi
+  [ -n "$STICK" ] || { echo "No stick chosen."; exit 1; }
+  identify_stick "$STICK"
 }
 
 # Reads one setting from the "serial:" section of a Zigbee2MQTT configuration.yaml.
@@ -65,8 +94,9 @@ explain_log() {
   if [[ "$log" =~ EZSP\ protocol\ version\ \(([0-9]+)\)\ is\ not\ supported ]]; then
     version="${BASH_REMATCH[1]}"
     if [ "$version" -lt 13 ]; then
-      echo "The stick's firmware is too old. Update it to 7.4 or newer, using coordinator (NCP) firmware"
-      echo "for your exact model: https://www.zigbee2mqtt.io/guide/adapters/emberznet.html"
+      echo "The stick's firmware is too old. For a ZBDongle-E, run: bash flash.sh"
+      echo "For others, use coordinator (NCP) firmware 7.4 or newer for your exact model:"
+      echo "  https://www.zigbee2mqtt.io/guide/adapters/emberznet.html"
     else
       echo "The stick's firmware is newer than this version of Zigbee2MQTT supports."
       echo "Update the Zigbee2MQTT version in Containerfile, then run: bash install.sh"

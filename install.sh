@@ -11,29 +11,7 @@ CONFIG="$DATA/configuration.yaml"
 QUADLET_DIR="$HOME/.config/containers/systemd"
 STICK_DIR="${ONEBEE_STICK_DIR:-/dev/serial/by-id}"
 
-echo "finding zigbee stick..."
-shopt -s nullglob
-sticks=("$STICK_DIR"/*)
-shopt -u nullglob
-if [ ${#sticks[@]} -eq 0 ]; then
-  echo "No USB serial device found in $STICK_DIR. Plug in the Zigbee stick and run this again."
-  echo "If it is plugged in, try another USB port, then look for it with: lsusb"
-  exit 1
-elif [ ${#sticks[@]} -eq 1 ]; then
-  STICK="${sticks[0]}"
-else
-  echo "Several USB serial devices found. Which one is the Zigbee stick?"
-  labels=()
-  for path in "${sticks[@]}"; do
-    identify_stick "$path"
-    labels+=("${STICK_MODEL:-not recognised} - $(basename "$path")")
-  done
-  select label in "${labels[@]}"; do
-    [ -n "$label" ] && STICK="${sticks[REPLY - 1]}" && break
-  done
-fi
-[ -n "${STICK:-}" ] || { echo "No stick chosen."; exit 1; }
-identify_stick "$STICK"
+choose_stick "$STICK_DIR"
 echo "using ${STICK_MODEL:-a stick that was not recognised} ($STICK)"
 
 if ! command -v podman > /dev/null; then
